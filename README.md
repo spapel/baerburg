@@ -15,21 +15,24 @@ npm run dev
 
 Die von Vite ausgegebene Adresse öffnen. `npm test` startet die Vitest-Suite, `npm run build` prüft die Typen und erstellt die Browseranwendung in `dist/`. Kein Backend erforderlich.
 
-## Spielen
+## Spielen · Version 0.2
 
-Startgröße wählen und Amtszeit beginnen. Im Stadtrat eine Stellenbesetzung beschließen oder vertagen. Die Prognose reagiert sofort. Erst „Quartal abschließen“ setzt den Beschluss um und lässt die Zeit weiterlaufen. Bei knapper Kasse kann die Einstellung zunächst einen Kredit erfordern, spart aber später Vertretungskosten.
+Wähle die Gemeindegröße und bei Bedarf unter „Startkoalition“ eine eigene Mehrheit. Du beginnst als direkt gewählter parteiloser Bürgermeister. Es gibt kein festes Spielende. Auch nach einer Wahlniederlage spielst du in derselben Gemeinde weiter.
 
-Der Browser speichert den Zustand bei Amtsantritt und nach jedem Abschluss automatisch im localStorage der jeweiligen Webadresse (Schlüssel `baerburg`, JSON-Version 1). Eine noch offene Auswahl wird verworfen. „Neustart“ öffnet die Größenwahl, erst „Neu starten“ ersetzt den Spielstand.
+1. **Lage** zeigt den letzten Abschluss, die laufenden Jahreskosten und Bürgerbegehren. In jedem Bereich siehst du die Finanzvorschau und die Zufriedenheit der zehn überlappenden Gruppen. Auf dem Handy stehen diese Werte oberhalb der Bereichsauswahl.
+2. **Rat** bündelt Gebühren und bis zu zwei Projekte. Pro Fläche kannst du nur eine Alternative wählen. Ein Zuschuss gilt für das erste Projekt. Für eine Mehrheit brauchst du 16 Stimmen. Öffne eine Fraktion, um Interessen, Vorsitz und Mitglieder zu sehen. Eine Zusage kann Stimmen bringen, doch bei Wortbruch sinkt das Vertrauen.
+3. **Personal** zeigt die Auslastung und Bewerbungen. Gehälter fallen sofort an, Entlastung erst nach der Einarbeitung. **Politik** erlaubt Koalitionswechsel, Parteibeitritt und Anträge auf Neuwahlen.
+4. **Krisen** zeigt akute Gefahren und Engpässe. Im **Pressespiegel** findest du ungeprüfte Meldungen. In jedem Bereich kannst du unten ein Verwaltungsgeschäft auswählen, etwa Notdienst, Recherche oder Ermittlung. Die Maßnahme findet auch bei einer Niederlage im Rat statt.
+5. „Zurücksetzen“ verwirft die Planung. Erst der Rundenabschluss setzt sie um. Die Finanzvorschau setzt die Zustimmung des Rats voraus. Ereignisse, Ermittlungen und Rückforderungen können das Ergebnis ändern.
 
-## Vorläufiges Modell 0.1
+Der Browser speichert lokal unter `baerburg` beim Start und nach jedem Abschluss. Version 0.2 übernimmt Bevölkerung, Zeit, Wanderungsrest, offene Stellen, Liquidität und Schulden aus 0.1. Besetzte Stellen werden den Ämtern reihum zugeteilt. Rat, Personen und Wahlfristen entstehen neu. Beim nächsten Abschluss wird Version 2 geschrieben. Ein Neustart ersetzt den alten Stand erst mit „Neu starten“. Kein Cloud-Sync. Verborgene Werte sind im Spiel ausgeblendet, im lokalen JSON technisch einsehbar.
 
-Alle Werte sind Spielannahmen, keine kommunalen Vergleichsdaten. Parameter und reine Zustandsübergänge stehen in [src/game.ts](src/game.ts).
+## Prüfungen und Veröffentlichung
 
-- Beginn am 1. Januar 2027 mit 1.000, 2.000, 3.000, 5.000, 10.000, 20.000 oder 30.000 Einwohnern. Kein Zufall. Je 1.000 Einwohner bleibt anfangs eine von zehn Stellen offen. Der Stellenplan bleibt konstant.
-- Start pro Kopf mit 20 € Liquidität und 800 € Schulden. Pro Jahr und Einwohner zu Rundenbeginn 2.000 € Einnahmen und 1.988 € Grundausgaben inklusive regulärer Personalkosten. Jede Vakanz kostet zusätzlich netto 20.000 € jährlich. Damit fehlen anfangs jährlich 8 € pro Kopf.
-- Pro Runde kann der Rat eine sofortige Besetzung für einmalig 7.000 € beschließen. Fehlbeträge nach Verbrauch der Liquidität erhöhen die Schulden. Überschüsse bleiben liquide. Zinsen und Tilgung sind ausgeklammert.
-- Jahresbeträge werden je Kalenderjahr nach tatsächlichen Tagen anteilig berechnet. Die Differenz der auf Cent gerundeten Beträge bis zum Beginn und Ende des Zeitraums vermeidet Rundungsverluste. Einmalkosten fallen vollständig an.
-- Sind nach dem Beschluss mehr als die Hälfte der ursprünglichen Vakanzen offen, sinkt die Bevölkerung um jährlich 0,8 %, sonst wächst sie um 0,8 %. Ganze Personen werden je Runde verbucht, Bruchteile vorgetragen. Mindestens eine Person bleibt.
-- Die Oberfläche spielt Quartale. Der Kern unterstützt zusätzlich Monate ab sechs Monaten vor der Wahl und bei schwerer Krise vorrangig sieben Tage. Nach Wochen geht es bis zur nächsten passenden Kalendergrenze. Wahlen, Krisen, Presse, politische Verhandlungen und Wachstumsschwellen sind spätere Ausbaustufen.
+`npm test` umfasst die Einzeltests und 21 Achtjahresläufe. Für die Ergebniszeilen mit Einwohnerzahl, Liquidität und Schulden je Starteinwohner in Euro, Zufriedenheit, Gebühr in Cent und Projektzahl nutze `npx vitest run src/balance.test.ts --reporter=verbose`.
 
-[Designentscheidungen](DESIGN_DECISIONS.md) haben Vorrang vor den Entwürfen zu [Vision](VISION.md), [Spielsystemen](GAME_DESIGN.md), [Architektur](ARCHITECTURE.md) und [Roadmap](ROADMAP.md).
+Nach `npm run build -- --base=/baerburg/` testet `npm run test:browser` den Produktionsbuild mit Chromium bei 360 und 1.280 Pixeln Breite. Standardpfad ist `/usr/bin/chromium`, alternativ `CHROMIUM_PATH` setzen. Der Test startet einen kurzlebigen lokalen Server und nutzt isolierte Browserprofile.
+
+Jeder Push auf `main` startet [Tests, Build, Veröffentlichung und Dateivergleich](.github/workflows/pages.yml). GitHub Pages liefert die gebauten Dateien aus `gh-pages` aus.
+
+[Modellannahmen](MODELL.md) · [Designentscheidungen](DESIGN_DECISIONS.md) · [Architektur](ARCHITECTURE.md)

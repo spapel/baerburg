@@ -187,3 +187,156 @@ article {
     font-size: 22px;
   }
 }
+nav small {
+  color: #ffce80;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+}
+.rail section {
+  padding: 16px;
+}
+dl div {
+  padding: 7px 0;
+  flex-wrap: wrap;
+}
+.rating {
+  display: grid;
+  grid-template-columns: 1fr 38px 44px;
+  border-bottom: 1px solid #eee;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.tabs,
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: sticky;
+  z-index: 2;
+  background: #f4f3ec;
+  padding: 12px 0;
+  top: 0;
+}
+.tabs button {
+  padding: 10px;
+  flex: auto;
+}
+.turn {
+  top: auto;
+  bottom: 0;
+  border-top: 2px solid #c9d6ce;
+  justify-content: flex-end;
+}
+.turn div {
+  margin-right: auto;
+  max-width: 48%;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+label,
+.project,
+select {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  text-align: left;
+}
+select {
+  padding: 12px;
+  border: 1px solid #aebfb7;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+input {
+  accent-color: #153f38;
+  margin-right: 10px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details {
+  border-bottom: 1px solid #dde5e1;
+  padding: 12px 0;
+}
+.party {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-weight: 400;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.party b {
+  font-size: 16px;
+}
+aside {
+  background: #ffedcd;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.workspace,
+.rail {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .columns {
+    display: block;
+  }
+  .rail {
+    position: static;
+    max-height: none;
+  }
+  .rail section {
+    padding: 12px;
+  }
+  .rating {
+    padding: 1px;
+    font-size: 13px;
+  }
+  .tabs button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .turn button {
+    width: auto;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .turn div {
+    max-width: 100%;
+    width: 100%;
+    font-size: 13px;
+  }
+  .party {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .party b {
+    font-size: 13px;
+  }
+}
+.mobileBalance {
+  display: none;
+}
+@media (max-width: 850px) {
+  .mobileBalance {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
