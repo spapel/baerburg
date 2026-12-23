@@ -59,3 +59,17 @@ jobs:
           fi
           # Pushes with GITHUB_TOKEN do not trigger Pages automatically.
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Verify the published HTML, JavaScript and CSS
+        run: |
+          site=https://spapel.github.io/baerburg
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 "$site/?v=$GITHUB_SHA" -o "$RUNNER_TEMP/live" &&
+               cmp -s index.html "$RUNNER_TEMP/live"; then
+              for file in assets/*; do
+                curl -fsS --retry 3 "$site/$file" | cmp "$file" -
+              done
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

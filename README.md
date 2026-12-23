@@ -1,5 +1,7 @@
 # Bärburg – Regieren heißt entscheiden.
 
+[Bärburg direkt im Browser spielen](https://spapel.github.io/baerburg/)
+
 Eine kommunale Managementsimulation im Browser. Als direkt gewählter parteiloser Bürgermeister entscheiden Sie über den Haushalt einer fiktiven Gemeinde. Es gibt kein festes Spielende.
 
 ## Start
