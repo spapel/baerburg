@@ -340,3 +340,297 @@ aside {
     letter-spacing: 0;
   }
 }
+body {
+  background: #f3f5ef;
+}
+body,
+button {
+  overflow-wrap: anywhere;
+}
+header {
+  border-bottom: 4px solid #ecae56;
+}
+section {
+  box-shadow: 0 3px 12px #163a3010;
+}
+.hero.compact {
+  padding: 18px 26px;
+  min-height: 145px;
+}
+.compact h1 {
+  font-size: clamp(25px, 3vw, 34px);
+  margin: 7px 0;
+}
+.compact .town {
+  width: 45%;
+  max-height: 100%;
+}
+.compact b {
+  font-size: 14px;
+}
+.name {
+  display: block;
+  width: 100%;
+  margin: 8px 0 24px;
+  padding: 12px;
+  border: 1px solid #92afa5;
+  border-radius: 10px;
+  font: inherit;
+}
+.chamber {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(110deg, #fff, #edf6f1);
+}
+.chamber h2,
+dialog h2 {
+  margin-top: 8px;
+}
+.legend,
+.cards,
+.debate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.legend button {
+  justify-content: flex-start;
+  font-size: 14px;
+  padding: 7px 12px;
+}
+.legend strong {
+  margin-left: auto;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+svg.ring {
+  width: min(35%, 250px);
+  flex: none;
+}
+.ring path {
+  cursor: pointer;
+  transform-origin: center;
+}
+.ring path:hover,
+.ring path:focus {
+  transform: scale(1.055);
+  outline: none;
+  stroke: #e6992e;
+  stroke-width: 3;
+}
+svg.portrait {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  vertical-align: middle;
+  border-radius: 50%;
+}
+dialog svg.portrait {
+  width: 84px;
+  height: 84px;
+}
+dialog {
+  max-width: min(500px, 92vw);
+  border: 0;
+  border-radius: 20px;
+  padding: 26px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #092c29ad;
+}
+.cards button {
+  text-align: left;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-weight: 400;
+  line-height: 1.35;
+  padding: 14px;
+  background: #eff6f4;
+  border-left: 4px solid #338373;
+}
+.cards button:nth-child(3n + 2) {
+  border-color: #dc8348;
+  background: #fff3e6;
+}
+.cards button:nth-child(3n) {
+  border-color: #7771ae;
+  background: #f3f2ff;
+}
+.cards button[aria-pressed="true"] {
+  background: #153f38;
+  color: white;
+}
+.cards span:last-child {
+  font-size: 13px;
+}
+.outlook,
+.podium {
+  padding: 16px;
+  border-radius: 12px;
+  background: #edf5f2;
+  margin: 12px 0;
+}
+.line,
+.controls,
+.talk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.line {
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 3px 0;
+}
+.controls button {
+  padding: 8px;
+}
+.controls {
+  margin: 8px 0;
+}
+.item,
+.talk,
+.result {
+  border-top: 1px solid #dae6df;
+  padding: 14px 0;
+}
+.talk {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.talk p {
+  margin: 6px 0;
+}
+.debate {
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.podium {
+  position: sticky;
+  top: 10px;
+  margin: 0;
+}
+.podium button {
+  display: inline-flex;
+  margin: 3px;
+  padding: 10px;
+}
+.podium button.primary {
+  display: flex;
+  width: 100%;
+  margin-top: 16px;
+}
+.meeting {
+  max-width: 920px;
+  margin: 18px auto;
+}
+.meeting h1 {
+  font-size: 32px;
+}
+@media (max-width: 760px) {
+  .chamber {
+    flex-direction: column-reverse;
+    padding: 14px;
+    gap: 12px;
+  }
+  svg.ring {
+    width: 175px;
+  }
+  .legend button {
+    padding: 8px 5px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .chamber > div {
+    width: 100%;
+  }
+  .chamber h2 {
+    font-size: 20px;
+  }
+  .hero.compact {
+    padding: 16px 14px 0;
+    min-height: 140px;
+  }
+  .compact .town {
+    position: relative;
+    display: block;
+    width: 74%;
+    margin: -5px 0 0 auto;
+  }
+  .compact div {
+    width: 100%;
+  }
+  .debate,
+  .cards {
+    display: block;
+  }
+  .cards button {
+    width: 100%;
+    margin: 8px 0;
+  }
+  .debate > div:first-child {
+    max-height: 40vh;
+    overflow: auto;
+  }
+  .podium {
+    position: static;
+    padding: 10px;
+  }
+  .podium button {
+    font-size: 13px;
+  }
+  .podium p {
+    font-size: 13px;
+    margin: 5px;
+  }
+  .turn button {
+    font-size: 12px;
+    padding: 9px;
+  }
+}
+.podium button:not(.primary) {
+  display: block;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  margin: 5px 0;
+}
+.podium button strong {
+  display: block;
+  color: inherit;
+}
+.podium button[aria-pressed="true"] {
+  opacity: 1;
+}
+.podium {
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.headline {
+  background: #ffefd6;
+  text-align: left;
+  justify-content: flex-start;
+  border-color: #edcc91;
+}
+.headline svg {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .podium {
+    max-height: none;
+  }
+}

@@ -12,7 +12,7 @@ import {
   random,
   rules,
 } from "./model";
-import { platforms } from "./politics";
+import { favorite } from "./preferences";
 import { severity } from "./crisis";
 
 export function sample(c: City) {
@@ -34,7 +34,9 @@ export function sample(c: City) {
     return {
       tags,
       need,
-      opposes: (need + 1 + Math.floor(random(c) * 5)) % 6,
+      opposes:
+        (need + 1 + Math.floor(random(c) * (projects.length - 1))) %
+        projects.length,
       preference: Math.floor(random(c) * parties.length),
       sensitivity: random(c),
       taste: random(c),
@@ -76,8 +78,12 @@ export function society(c: City, p: Plan, f: number, idle: boolean) {
     c.crime / 28 -
     media -
     (idle ? rules.idle : 0);
+  const flags = parties.map((_, i) => favorite(c, i));
   for (const r of c.residents) {
-    const impact = (active(c, r.need) ? 7 : 0) - (active(c, r.opposes) ? 5 : 0);
+    const impact = projects.reduce(
+      (sum, _, id) => sum + (active(c, id) ? impactOf(r, id) : 0),
+      0,
+    );
     const style =
       ((r.taste -
         0.5 +
@@ -94,7 +100,7 @@ export function society(c: City, p: Plan, f: number, idle: boolean) {
         0.1,
         1 +
           (i === r.preference ? 5 : 0) +
-          (platforms[i][0] === r.need ? 1.5 : 0) +
+          (flags[i] === r.need ? 1.5 : 0) +
           ((c.coalition.includes(i) ? 1 : -1) * (r.mood - 50)) / 23 +
           c.trust[i] / 100 -
           severeScandal(c, i),
@@ -164,6 +170,16 @@ export function press(c: City, p: Plan, f: number) {
   const unchecked = c.stories.find((s) => !s.checked);
   if (p.action === "Recherche" && unchecked) {
     unchecked.checked = true;
+    const hint = c.council
+      .filter((m) => m.suspicion > 18)
+      .sort((a, b) => b.suspicion - a.suspicion)[0];
+    if (hint)
+      log(
+        c,
+        "Recherche · Unbestätigter Hinweis auf mögliche Interessenkonflikte bei " +
+          hint.name +
+          ". Eine Ermittlung kann den Verdacht prüfen.",
+      );
     log(
       c,
       unchecked.headline +
@@ -205,4 +221,14 @@ export function press(c: City, p: Plan, f: number) {
     reach: paper.reach,
   });
   c.stories.length = Math.min(8, c.stories.length);
+}
+
+export function impactOf(r: City["residents"][number], id: number) {
+  const transit = [7, 9, 10].includes(id);
+  const travel =
+    id < 6
+      ? 0
+      : (transit ? 1 : -1) *
+        ((r.taste - 0.5) * 5 + (r.tags.includes(1) ? 0.8 : 0));
+  return (r.need === id ? 7 : 0) - (r.opposes === id ? 5 : 0) + travel;
 }

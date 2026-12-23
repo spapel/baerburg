@@ -43,7 +43,7 @@ test.each(sizes)("reproducible, playable deficit at %i", (size) => {
   expect(valid(c, c.coalition)).toBe(true);
   expect(simulate(c).balance).toBeLessThan(0);
   expect(simulate(c).next.cash).toBeGreaterThan(0);
-  expect(simulate(c, { fee: 4500, ally: 1, promise: 0 }).passed).toBe(true);
+  expect(simulate(c, { fee: 4500, ally: 1, promise: 3 }).passed).toBe(true);
 });
 test("inaction costs satisfaction, overlapping groups differ", () => {
   const c = start(5000),

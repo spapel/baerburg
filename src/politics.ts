@@ -1,3 +1,4 @@
+import { favorite, weight, leaning } from "./preferences";
 import {
   type City,
   type Plan,
@@ -32,9 +33,10 @@ export function elect(c: City, initial = false) {
     const quotients = c.poll.map((v, i) => v / (2 * counts[i] + 1));
     counts[quotients.indexOf(Math.max(...quotients))]++;
   }
+  const used = new Set([c.mayor, ...c.council, ...c.staff].map((m) => m.name));
   c.council = counts.flatMap((count, i) =>
     list(count, (j) => ({
-      ...(seats(c, i)[j] ?? recruit(c)),
+      ...(seats(c, i)[j] ?? recruit(c, i, used)),
       party: i,
       chair: false,
     })),
@@ -57,14 +59,24 @@ export function elect(c: City, initial = false) {
           : "Neue Koalition erforderlich."),
     );
 }
-export const compatible = (c: City, ids: number[]) =>
-  !ids.includes(0) ||
-  [5, 6].every(
-    (i) =>
-      !ids.includes(i) ||
-      (c.date >= "2032-01-01" && c.trust[i] >= 60 && c.trust[0] >= 60),
+export function compatible(c: City, ids: number[]) {
+  const conflicts = [
+    [0, 6],
+    [0, 5],
+    [1, 5],
+    [2, 5],
+    [3, 5],
+    [6, 5],
+  ];
+  return conflicts.every(
+    ([a, b]) =>
+      !ids.includes(a) ||
+      !ids.includes(b) ||
+      (!c.founding && c.trust[a] >= 55 && c.trust[b] >= 55),
   );
+}
 export const valid = (c: City, ids: number[]) =>
+  new Set(ids).size >= 2 &&
   compatible(c, ids) &&
   ids.every((i) => seats(c, i).length) &&
   majority(c, c.council.filter((m) => ids.includes(m.party)).length);
@@ -87,8 +99,23 @@ export function chairs(c: City, quiet = false) {
   });
 }
 export function support(c: City, p: Plan, i: number) {
-  const [flag, veto, fee] = platforms[i];
+  const [, veto, fee] = platforms[i];
+  const flag = favorite(c, i);
   const chair = seats(c, i).find((m) => m.chair);
+  if (p.motion === "Abwahl")
+    return clamp(
+      115 -
+        c.trust[i] -
+        c.mayor.popularity * 0.55 +
+        (c.coalition.includes(i) ? -12 : 8),
+    );
+  if (p.motion === "Ratsauflösung")
+    return clamp(
+      43 +
+        (c.poll[i] - (seats(c, i).length * 100) / c.council.length) * 7 +
+        (50 - c.trust[i]) * 0.6,
+    );
+  if (p.motion === "Rücktritt") return 92;
   if (slate(p).includes(veto)) return 4;
   const deal = p.ally === i && p.promise === flag;
   const price = slate(p).reduce((s, id) => s + projects[id].cost, 0);
@@ -97,8 +124,16 @@ export function support(c: City, p: Plan, i: number) {
       (c.trust[i] - 50) * 0.65 +
       (c.coalition.includes(i) ? 25 : 0) +
       (c.mayor.party === i ? 6 : 0) +
-      (slate(p).includes(flag) ? 27 : 0) +
-      (deal ? 17 + c.mayor.talk / 8 : 0) +
+      slate(p).reduce((a, id) => a + weight(c, i, id), 0) +
+      (slate(p).includes(flag) ? 9 : 0) +
+      (p.hire !== undefined
+        ? (p.office === 0
+            ? weight(c, i, 4)
+            : p.office === 4
+              ? weight(c, i, 3)
+              : 0) - 4
+        : 0) +
+      (deal ? (i === 3 ? 28 : 20) + c.mayor.talk / 8 : 0) +
       Math.sign((p.fee ?? c.fee) - c.fee) * fee * 10 -
       price / 850 +
       ((chair?.lead ?? 50) - 50) / 12 -
@@ -108,14 +143,7 @@ export function support(c: City, p: Plan, i: number) {
 }
 export function votes(c: City, p: Plan) {
   const scores = parties.map((_, i) => support(c, p, i));
-  return c.council.filter(
-    (m) =>
-      scores[m.party] +
-        (m.loyalty - 50) / 4 +
-        (m.drive - 50) / 5 +
-        (m.honesty - 50) / 8 >=
-      50,
-  );
+  return c.council.filter((m) => leaning(c, p, m, scores[m.party]) >= 50);
 }
 export function negotiate(c: City, p: Plan) {
   if (p.coalition && valid(c, p.coalition)) {
@@ -178,13 +206,13 @@ export function succession(c: City, p: Plan, until: string) {
       : emergency === "Abwahl"
         ? backing
         : c.council.length;
-    const approved = majority(c, yes);
+    const voted = c.desk.session?.approved.motion === emergency;
+    const approved = voted || majority(c, yes);
     log(
       c,
       emergency +
         " · " +
-        yes +
-        " Ja-Stimmen. " +
+        (voted ? "laut Protokoll. " : yes + " Ja-Stimmen. ") +
         (approved
           ? "Übergangsverwaltung bis zur Neuwahl."
           : "Antrag abgelehnt."),

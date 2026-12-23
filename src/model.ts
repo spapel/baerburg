@@ -1,3 +1,4 @@
+import { identity } from "./identity";
 export const sizes = [1000, 2000, 3000, 5000, 10000, 20000, 30000];
 export const rules = {
   term: 60,
@@ -98,6 +99,54 @@ export const projects = [
     loss: "Grünflächen",
     office: 2,
   },
+  {
+    name: "Quartiersparkhaus",
+    cost: 2900,
+    annual: 340,
+    benefit: "Parkplätze",
+    loss: "Grünflächen",
+    office: 2,
+  },
+  {
+    name: "Buslinie am Markt",
+    cost: 2300,
+    annual: 680,
+    benefit: "ÖPNV",
+    loss: "Parkplätze",
+    office: 2,
+  },
+  {
+    name: "Straßenausbau",
+    cost: 3900,
+    annual: 390,
+    benefit: "Lieferverkehr",
+    loss: "Ruhe",
+    office: 1,
+  },
+  {
+    name: "Geschützter Radweg",
+    cost: 1900,
+    annual: 170,
+    benefit: "Radverkehr",
+    loss: "Fahrspuren",
+    office: 1,
+  },
+  {
+    name: "Tempo-30-Zone",
+    cost: 900,
+    annual: 140,
+    benefit: "Verkehrsberuhigung",
+    loss: "Durchfahrt",
+    office: 0,
+  },
+  {
+    name: "Parkstreifen",
+    cost: 1400,
+    annual: 210,
+    benefit: "Kurzzeitparken",
+    loss: "Gehwegbreite",
+    office: 0,
+  },
 ];
 export const grants = [
   { name: "EU", share: 0.55 },
@@ -147,43 +196,10 @@ export function random(s: { seed: number }) {
 }
 export function person(s: { seed: number }, id: number) {
   const draw = () => Math.floor(random(s) * 101);
-  const first = [
-    "Lina",
-    "Joris",
-    "Pia",
-    "Nuri",
-    "Anja",
-    "Ilja",
-    "Samira",
-    "Levin",
-    "Mira",
-    "Kim",
-    "Toni",
-    "Sina",
-    "Arne",
-  ];
-  const last = [
-    "Auer",
-    "Balke",
-    "Ehlers",
-    "Kaya",
-    "Mohn",
-    "Berg",
-    "Korn",
-    "Linde",
-    "Bach",
-    "Stein",
-    "Thal",
-    "Hein",
-  ];
   const skill = draw();
   return {
     id,
-    name:
-      first[id % first.length] +
-      " " +
-      last[Math.floor(id / first.length) % last.length] +
-      (id >= 156 ? " " + (1 + Math.floor(id / 156)) : ""),
+    ...identity(s.seed, id, -1, new Set()),
     qualification: skill > 65 ? "Fachstudium" : "Berufsausbildung",
     look: ["sportlich", "klassisch", "farbenfroh", "schlicht"][draw() % 4],
     skill,
@@ -236,7 +252,44 @@ export type Story = {
   checked: boolean;
   reach: number;
 };
+export type Ballot = {
+  name: string;
+  party: number;
+  choice: "Ja" | "Nein" | "Enthaltung";
+  speech: string;
+  face: number;
+};
+export type RecordEntry = {
+  title: string;
+  arguments: number[];
+  ballots: Ballot[];
+  passed: boolean;
+  effect: string;
+};
+export type Desk = {
+  agenda: Plan[];
+  draft: Plan;
+  contacts: number[];
+  history: { date: string; items: RecordEntry[] }[];
+  session?: {
+    logStart: number;
+    index: number;
+    arguments: number[];
+    items: RecordEntry[];
+    reserved: number;
+    approved: Plan;
+  };
+};
+export const emptyDesk = (): Desk => ({
+  agenda: [],
+  draft: {},
+  contacts: [],
+  history: [],
+});
 export type City = {
+  desk: Desk;
+  identitySeed: number;
+  founding: boolean;
   size: number;
   date: string;
   population: number;
@@ -304,8 +357,15 @@ export type Plan = {
     | "Tarifausgleich";
   target?: number;
 };
-export function recruit(c: City) {
-  return person(c, c.serial++);
+export function recruit(
+  c: City,
+  party = -1,
+  used = new Set(
+    [c.mayor, ...c.council, ...c.staff, ...c.market].map((m) => m.name),
+  ),
+) {
+  const id = c.serial++;
+  return { ...person(c, id), ...identity(c.identitySeed, id, party, used) };
 }
 export function log(c: City, text: string) {
   c.log.push(text);

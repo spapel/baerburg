@@ -13,7 +13,7 @@ test.each(sizes)(
         if (!c.interim && !supervised(c)) {
           if (style === "hire" && c.open) p = { hire: 0, office: rounds % 5 };
           if (style === "mix") {
-            if (!c.fee) p = { fee: 4500, ally: 1, promise: 0 };
+            if (!c.fee) p = { fee: 4500, ally: 1, promise: 3 };
             else if (!c.works.length) p = { project: 0, sponsor: 0 };
             else if (c.infrastructure < 55) p = { action: "Wartung" };
             else if (c.protest > 30) p = { action: "Dialog" };

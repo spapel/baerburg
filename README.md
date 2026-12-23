@@ -15,17 +15,18 @@ npm run dev
 
 Die von Vite ausgegebene Adresse öffnen. `npm test` startet die Vitest-Suite, `npm run build` prüft die Typen und erstellt die Browseranwendung in `dist/`. Kein Backend erforderlich.
 
-## Spielen · Version 0.2
+## Spielen · Version 0.3
 
-Wähle die Gemeindegröße und bei Bedarf unter „Startkoalition“ eine eigene Mehrheit. Du beginnst als direkt gewählter parteiloser Bürgermeister. Es gibt kein festes Spielende. Auch nach einer Wahlniederlage spielst du in derselben Gemeinde weiter.
+Wähle die Gemeindegröße, gib einen fiktiven Namen ein und prüfe die Startkoalition. Du beginnst als direkt gewählter parteiloser Bürgermeister. Beim Amtswechsel übernimmst du den Nachfolger in derselben Gemeinde.
 
-1. **Lage** zeigt den letzten Abschluss, die laufenden Jahreskosten und Bürgerbegehren. In jedem Bereich siehst du die Finanzvorschau und die Zufriedenheit der zehn überlappenden Gruppen. Auf dem Handy stehen diese Werte oberhalb der Bereichsauswahl.
-2. **Rat** bündelt Gebühren und bis zu zwei Projekte. Pro Fläche kannst du nur eine Alternative wählen. Ein Zuschuss gilt für das erste Projekt. Für eine Mehrheit brauchst du 16 Stimmen. Öffne eine Fraktion, um Interessen, Vorsitz und Mitglieder zu sehen. Eine Zusage kann Stimmen bringen, doch bei Wortbruch sinkt das Vertrauen.
-3. **Personal** zeigt die Auslastung und Bewerbungen. Gehälter fallen sofort an, Entlastung erst nach der Einarbeitung. **Politik** erlaubt Koalitionswechsel, Parteibeitritt und Anträge auf Neuwahlen.
-4. **Krisen** zeigt akute Gefahren und Engpässe. Im **Pressespiegel** findest du ungeprüfte Meldungen. In jedem Bereich kannst du unten ein Verwaltungsgeschäft auswählen, etwa Notdienst, Recherche oder Ermittlung. Die Maßnahme findet auch bei einer Niederlage im Rat statt.
-5. „Zurücksetzen“ verwirft die Planung. Erst der Rundenabschluss setzt sie um. Die Finanzvorschau setzt die Zustimmung des Rats voraus. Ereignisse, Ermittlungen und Rückforderungen können das Ergebnis ändern.
+1. **Gespräche.** Klicke im Kreisdiagramm auf eine Fraktion. Der Vorsitz erklärt sein Lieblingsprojekt und die Haltung zum Bürgerbegehren. Frage nach Verdachtsmomenten. Ein abgeschlossenes Gespräch oder eine Nachfrage bringt einmal je Fraktion und Runde einen Beziehungspunkt.
+2. **Lage.** Prüfe Finanzen, Zufriedenheit, Bürgerbegehren und Pressespiegel. Die Finanzvorschau setzt die Zustimmung zu allen Anträgen voraus. Unbekannte Schäden und Rückforderungen können den Saldo verändern.
+3. **Planung.** Vergleiche unter „Rat“ die Prognosen für Gebühren und Projekte. Wähle je Fläche eine Nutzung. Ein Antrag kann bis zu zwei Projekte mit einer Gebühr verbinden. Du kannst einer Fraktion einen späteren Beschluss zusagen. Einstellungen unter „Personal“ und Neuwahlanträge unter „Politik“ werden einzeln beraten.
+4. **Tagesordnung.** Klicke nach jedem Entwurf auf „Auf die Tagesordnung“. Mit den Pfeilen setzt du Prioritäten. „Ändern“ holt einen Punkt als Entwurf zurück. Nach dem Bearbeiten kannst du ihn wieder einreichen. Die Mülltonne zieht ihn zurück.
+5. **Verwaltung.** Eine Handlungskarte je Runde ist ohne Abstimmung möglich. Auch ein abgelehnter Ratsantrag verhindert die Ausführung der Karte nicht. Unter „Krisen“ findest du Auslastung und Engpässe. Im Bereich „Politik“ kannst du die Koalition und Mitgliedschaft ändern.
+6. **Ratssitzung.** Starte die Sitzung, lies die Wortmeldungen und wähle bis zu zwei Argumente je Punkt. „Jetzt abstimmen“ zeigt das Ergebnis. Öffne eine Fraktion für die Einzelstimmen. Mit „Weiter“ geht es zum nächsten Punkt. Bei ausgeschöpftem Budget wird eine gesperrte Vorlage protokolliert. Erst „Runde abschließen“ lässt die Zeit weiterlaufen. Auch bei leerer Tagesordnung ist ein Abschluss möglich.
 
-Der Browser speichert lokal unter `baerburg` beim Start und nach jedem Abschluss. Version 0.2 übernimmt Bevölkerung, Zeit, Wanderungsrest, offene Stellen, Liquidität und Schulden aus 0.1. Besetzte Stellen werden den Ämtern reihum zugeteilt. Rat, Personen und Wahlfristen entstehen neu. Beim nächsten Abschluss wird Version 2 geschrieben. Ein Neustart ersetzt den alten Stand erst mit „Neu starten“. Kein Cloud-Sync. Verborgene Werte sind im Spiel ausgeblendet, im lokalen JSON technisch einsehbar.
+Der Browser speichert lokal unter `baerburg` im Format 3. Entwurf, Tagesordnung, Gespräche, Redebeiträge und Abstimmungen bleiben beim Neuladen erhalten. Unter „Lage“ findest du die letzten zwölf Sitzungsprotokolle. Spielstände aus 0.2 erhalten eine leere Tagesordnung und stabile Porträts. Für 0.1 werden Bevölkerung, Datum, Wanderungsrest, offene Stellen, Liquidität und Schulden übernommen, die neueren Systeme initialisiert. Ein Neustart ersetzt den alten Stand erst mit „Neu starten“. Kein Cloud-Sync. Verborgene Eigenschaften sind im lokalen JSON technisch einsehbar.
 
 ## Prüfungen und Veröffentlichung
 

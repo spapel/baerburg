@@ -1,3 +1,6 @@
+import { favorite } from "./preferences";
+import { emptyDesk } from "./model";
+import { mix } from "./identity";
 import {
   type City,
   type Plan,
@@ -37,12 +40,22 @@ import { sample, society, press, satisfaction, survey } from "./society";
 import { administration } from "./administration";
 export * from "./model";
 export { period, rhythm };
-export function start(size: number, date = "2027-01-01"): City {
+export function start(
+  size: number,
+  date = "2027-01-01",
+  name = "",
+  identitySeed = size + 42,
+): City {
   if (!sizes.includes(size)) throw Error("Ungültige Startgröße");
   const due = month(date) + rules.term;
   const generator = { seed: size + 42 };
   const mayor = person(generator, 0);
+  if (name.trim()) mayor.name = name.trim().slice(0, 60);
+  mayor.face = mix(identitySeed);
   const c: City = {
+    desk: emptyDesk(),
+    identitySeed,
+    founding: true,
     size,
     date,
     population: size,
@@ -87,9 +100,37 @@ export function start(size: number, date = "2027-01-01"): City {
     grantRound: -1,
     level: size,
   };
+  const shift = (mix(identitySeed) % 7) - 3;
+  c.poll[0] += shift;
+  c.poll[2] -= shift;
+  if (mix(identitySeed) % 6 === 1) c.poll = [21, 14, 5, 4, 15, 20, 4, 17];
   elect(c, true);
-  c.market = list(3, () => recruit(c));
+  const names = new Set([c.mayor, ...c.council].map((m) => m.name));
+  c.market = list(3, () => recruit(c, -1, names));
   c.residents = sample(c);
+  c.initiative = [0, 3, 7, 9, 10][mix(identitySeed) % 5];
+  c.stories = [
+    [
+      mayor.name + " gewinnt die Bürgermeisterwahl",
+      "Frau Kern: „Jetzt müssen endlich Taten folgen!“",
+    ],
+    [
+      "Bürgerbegehren für " + projects[c.initiative].name,
+      "Herr Lang: „Wer soll das bezahlen?“",
+    ],
+    [
+      "Ämter warnen vor Personalmangel",
+      "Frau Öz: „Mehr Stellen allein helfen uns nicht.“",
+    ],
+  ].map(([headline, quote], i) => ({
+    headline,
+    quote,
+    reach: 38,
+    level: 0,
+    trueClaim: true,
+    checked: false,
+    support: 28 + (mix(identitySeed + i) % 48),
+  }));
   return c;
 }
 export function clock(c: City) {
@@ -190,14 +231,19 @@ export function forbidden(c: City, p: Plan) {
     return "Ungültige Gebühren";
   if (
     p.ally !== undefined &&
-    (platforms[p.ally]?.[0] !== p.promise ||
+    (favorite(c, p.ally) !== p.promise ||
       c.promises.some((x) => x.party === p.ally) ||
       (!ids.length && p.fee === undefined))
   )
     return "Zusage erfordert eine neue Vorlage und freie Verhandlungen";
   return "";
 }
-function construction(c: City, p: Plan, passed: boolean, elapsed: number) {
+export function construction(
+  c: City,
+  p: Plan,
+  passed: boolean,
+  elapsed: number,
+) {
   let cost = 0,
     funding = 0;
   if (passed) {
@@ -247,7 +293,9 @@ export function budget(c: City) {
   const tax = Math.round(
     n *
       (rules.income +
-        (active(c, 1) ? 3200 : 0) -
+        (active(c, 1) ? 3200 : 0) +
+        (active(c, 8) ? 950 : 0) +
+        (active(c, 6) ? 480 : 0) -
         c.threats[9] * 90 +
         (c.infrastructure - 55) * 40),
   );
@@ -305,6 +353,7 @@ export function simulate(city: City, p: Plan = {}) {
   const reason = forbidden(city, p);
   if (reason) throw Error(reason);
   const c = structuredClone(city);
+  c.founding = false;
   c.log = [];
   const t = clock(c),
     f = t.fraction,
@@ -328,7 +377,7 @@ export function simulate(city: City, p: Plan = {}) {
         v +
           (slate(p).includes(platforms[i][1])
             ? -6
-            : passed && slate(p).includes(platforms[i][0])
+            : passed && slate(p).includes(favorite(c, i))
               ? 4
               : 0),
       ),
@@ -366,6 +415,8 @@ export function simulate(city: City, p: Plan = {}) {
 
   const expense =
     t.amount(b.base + wages + b.maintenance + b.interest) +
+    (city.desk.session?.reserved ?? 0) -
+    (city.desk.session?.approved.hire !== undefined ? rules.hiring : 0) +
     works.cost +
     direct +
     admin;
@@ -384,7 +435,8 @@ export function simulate(city: City, p: Plan = {}) {
     c,
     p,
     f,
-    (!passed || (!slate(p).length && p.fee === city.fee)) &&
+    !c.desk.session?.items.some((item) => item.passed) &&
+      (!passed || (!slate(p).length && p.fee === city.fee)) &&
       !p.action &&
       p.hire === undefined,
   );
@@ -440,12 +492,12 @@ export function simulate(city: City, p: Plan = {}) {
 }
 export const key = "baerburg";
 export function encode(city: City) {
-  return JSON.stringify({ version: 2, city });
+  return JSON.stringify({ version: 3, city });
 }
 export function decode(raw: string): City {
   const { version, city: c } = JSON.parse(raw);
   if (
-    ![1, 2].includes(version) ||
+    ![1, 2, 3].includes(version) ||
     !c ||
     !sizes.includes(c.size) ||
     ![c.population, c.cash, c.debt, c.open].every(
@@ -461,13 +513,19 @@ export function decode(raw: string): City {
   if (version === 1) {
     const city = start(c.size, c.date);
     if (c.open > city.open) throw Error("Stellenplan ungültig");
+    const used = new Set(
+      [city.mayor, ...city.council, ...city.market].map((m) => m.name),
+    );
     city.staff = list(city.open - c.open, (i) => ({
-      ...recruit(city),
+      ...recruit(city, -1, used),
       office: i % 5,
       days: 365,
     }));
     return {
       ...city,
+      founding: false,
+      stories: [],
+      initiative: -1,
       population: c.population,
       cash: c.cash,
       debt: c.debt,
@@ -487,5 +545,14 @@ export function decode(raw: string): City {
     !Array.isArray(c.staff)
   )
     throw Error("Unvollständig");
+  if (version === 2) {
+    c.desk = emptyDesk();
+    c.identitySeed = c.size + 42;
+    c.founding = false;
+    for (const m of [c.mayor, ...c.council, ...c.market, ...c.staff])
+      m.face = mix(c.identitySeed + m.id * 173);
+  }
+  if (!c.desk || !Array.isArray(c.desk.agenda))
+    throw Error("Ungültige Tagesordnung");
   return c;
 }

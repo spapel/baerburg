@@ -40,6 +40,10 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(5000);
+    // Keep the political starting distribution reproducible in the browser fixture.
+    await page.addInitScript(() => {
+      crypto.getRandomValues = (array) => array.fill(5042);
+    });
     await page.goto("http://127.0.0.1:" + server.address().port + "/baerburg/");
     const click = async (name) => {
       await page.getByRole("button", { name, exact: true }).click();
@@ -53,8 +57,33 @@ try {
     };
     const city = () =>
       page.evaluate(() => JSON.parse(localStorage.baerburg).city);
-    const finish = () => page.locator(".primary").click();
+    const finish = async () => {
+      if (await page.getByText("Auf die Tagesordnung", { exact: true }).count())
+        await click("Auf die Tagesordnung");
+      await click("Ratssitzung starten");
+      const a = (await city()).desk.agenda;
+      for (let i = 0; i < a.length; i++) {
+        await click("Gemeinwohl");
+        await page.reload();
+        await page.getByText("Jetzt abstimmen").waitFor();
+        assert.deepEqual((await city()).desk.session.arguments, [1]);
+        await click("Kompromiss");
+        await click("Jetzt abstimmen");
+        await click("Weiter");
+      }
+      await click("Runde abschließen");
+    };
+    await page.getByLabel("Dein Name").fill("Kim Beispiel");
     await click("Amtszeit beginnen");
+    assert.equal((await city()).mayor.name, "Kim Beispiel");
+    await page.locator(".ring path").first().click();
+    await click("Gibt es Verdachtsmomente?");
+    await click("Gespräch abschließen");
+    assert.equal((await city()).trust[0], 51);
+    assert.equal(await page.locator(".cards button").count(), 9);
+    await page.reload();
+    await page.locator(".ring").waitFor();
+    assert.equal((await city()).mayor.name, "Kim Beispiel");
     await click("Rat");
     await page.getByLabel("Jahresgebühr").selectOption("3");
     await page.getByLabel("Verhandlung").selectOption("1");
@@ -109,7 +138,7 @@ try {
     await finish();
     assert.equal(
       await page.evaluate(() => JSON.parse(localStorage.baerburg).version),
-      2,
+      3,
     );
     assert.deepEqual(errors, []);
     await page.close();

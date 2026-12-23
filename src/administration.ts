@@ -117,7 +117,10 @@ export function administration(c: City, p: Plan, f: number, elapsed: number) {
     }
     return true;
   });
-  c.market = list(c.service < 45 ? 2 : 3, () => recruit(c));
+  const used = new Set(
+    [c.mayor, ...c.council, ...c.staff, ...c.market].map((m) => m.name),
+  );
+  c.market = list(c.service < 45 ? 2 : 3, () => recruit(c, -1, used));
   c.scandal = clamp(c.scandal - 30 * f);
   return cost;
 }

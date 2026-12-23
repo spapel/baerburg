@@ -1,3 +1,25 @@
+import { Chamber, Face, Agenda, Session, Minutes, Outlook } from "./chamber";
+import { landscape } from "./banner";
+import {
+  begin,
+  enqueue,
+  conflict,
+  title,
+  preview as estimate,
+  separate,
+} from "./meeting";
+import { favorite } from "./preferences";
+import {
+  Wrench,
+  Siren,
+  Newspaper,
+  ChartColumn,
+  Search,
+  MessagesSquare,
+  Coins,
+  Package,
+  Scale,
+} from "lucide-react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -14,11 +36,12 @@ import "./style.css";
 const num = (n: number) => n.toLocaleString("de-DE");
 const money = (n: number) =>
   (n / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-function Town() {
+function Town({ c }: { c: City }) {
+  const scene = landscape(c);
   return (
     <svg className="town" viewBox="0 0 640 240" aria-hidden="true">
       <circle cx="436" cy="94" r="67" fill="#ffce80" />
-      <path fill="#94baab" d="M0 220Q140 50 320 123T640 62V240H0" />
+      <path fill={scene.hill} d="M0 220Q140 50 320 123T640 62V240H0" />
       <path fill="#558b7d" d="M0 240Q140 127 280 165T640 95V240" />
       {[82, 125, 518, 545, 610, 567, 206, 485].map((x, i) => (
         <path
@@ -28,39 +51,64 @@ function Town() {
           d="M-21 0L0 -66 21 0"
         />
       ))}
-      {[160, 223, 450, 382, 305, 256, 510].map((x, i) => (
+      {Array.from({ length: scene.towers }, (_, i) => (
         <g
-          key={x}
-          transform={`translate(${x} ${[160, 138, 130, 148, 90, 168, 173][i]})`}
+          key={i}
+          transform={`translate(${110 + i * 65} ${40 + (i % 3) * 13})`}
         >
-          <rect width="66" height="140" fill={i % 2 ? "#f0b879" : "#fff1c8"} />
-          <path d="M-6 0L33 -35 72 0" fill="#b55635" />
-          {i === 4 && (
-            <>
-              <path d="M16 -23V-68H50V-23" fill="#ffe5ab" />
-              <path d="M11 -66L33 -89 55 -66" fill="#234941" />
-              <circle cx="33" cy="-47" r="12" fill="white" />
-              <path
-                d="M33 -55v8l6 3M33 -87v-22"
-                stroke="#234941"
-                strokeWidth="2"
-              />
-              <path fill="#c95835" d="M34 -109l24 6-24 6" />
-            </>
-          )}
-          {Array.from({ length: 12 }, (_, j) => (
+          <rect width="52" height="174" rx="3" fill="#487282" />
+          {Array.from({ length: 18 }, (_, k) => (
             <rect
-              key={j}
-              x={10 + (j % 3) * 19}
-              y={12 + Math.floor(j / 3) * 26}
+              key={k}
+              x={6 + (k % 3) * 14}
+              y={7 + Math.floor(k / 3) * 19}
               width="8"
-              height="15"
-              rx="3"
-              fill="#355552"
+              height="12"
+              fill="#ffdf96"
             />
           ))}
         </g>
       ))}
+      {[160, 223, 450, 382, 305, 256, 510, 94, 564].map(
+        (x, i) =>
+          [4, 1, 3, 2, 5, 0, 6, 7, 8].slice(0, scene.buildings).includes(i) && (
+            <g
+              key={x}
+              transform={`translate(${x} ${[160, 138, 130, 148, 90, 168, 173, 149, 137][i]})`}
+            >
+              <rect
+                width="66"
+                height="140"
+                fill={i % 2 ? "#f0b879" : "#fff1c8"}
+              />
+              <path d="M-6 0L33 -35 72 0" fill="#b55635" />
+              {i === 4 && (
+                <>
+                  <path d="M16 -23V-68H50V-23" fill="#ffe5ab" />
+                  <path d="M11 -66L33 -89 55 -66" fill="#234941" />
+                  <circle cx="33" cy="-47" r="12" fill="white" />
+                  <path
+                    d="M33 -55v8l6 3M33 -87v-22"
+                    stroke="#234941"
+                    strokeWidth="2"
+                  />
+                  <path fill="#c95835" d="M34 -109l24 6-24 6" />
+                </>
+              )}
+              {Array.from({ length: 12 }, (_, j) => (
+                <rect
+                  key={j}
+                  x={10 + (j % 3) * 19}
+                  y={12 + Math.floor(j / 3) * 26}
+                  width="8"
+                  height="15"
+                  rx="3"
+                  fill="#355552"
+                />
+              ))}
+            </g>
+          ),
+      )}
       <path d="M0 240Q120 168 292 211T640 171V240" fill="#173f39" />
       <path
         d="M150 80q10 -4 17 6q6 -10 17 -8M196 56q8 -3 13 4q6 -8 14 -6"
@@ -68,6 +116,17 @@ function Town() {
         stroke="#24584f"
         strokeWidth="3"
       />
+      {scene.fire && (
+        <g fill="#615657" opacity=".85">
+          <circle cx="221" cy="90" r="13" />
+          <circle cx="209" cy="67" r="17" />
+          <circle cx="186" cy="40" r="24" />
+          <path d="M209 128 Q199 117 221 95 L235 127Z" fill="#f35d32" />
+        </g>
+      )}
+      {scene.flood && (
+        <path d="M0 211Q120 185 240 211T640 205V240H0" fill="#478bbb" />
+      )}
     </svg>
   );
 }
@@ -91,7 +150,6 @@ import {
   key,
   decode,
   encode,
-  simulate,
   forecast,
   clock,
   groups,
@@ -111,7 +169,7 @@ import {
   actionCosts,
 } from "./game";
 import { ratings, satisfaction, papers } from "./society";
-import { support, votes, valid, platforms, negotiate } from "./politics";
+import { support, valid, platforms, negotiate } from "./politics";
 import { capacities, severe } from "./crisis";
 import { workload } from "./administration";
 const tabs = ["Lage", "Rat", "Personal", "Politik", "Krisen", "Presse"];
@@ -158,6 +216,7 @@ function Profile({ m }: { m: Person }) {
   return (
     <details>
       <summary>
+        <Face seed={m.face} />
         {m.chair ? "★ " : ""}
         {m.name} · {m.qualification} · {m.look}
         {m.suspicion > 25 ? " · Verdacht" : ""}
@@ -179,6 +238,17 @@ const descriptions = {
   Vorsorge: "Vorräte +28",
   Tarifausgleich: "Alle Zusatzkräfte dauerhaft auf die höhere Stufe setzen",
 };
+const conditions = [
+  "Immer möglich. Verschleiß und Krisen können den Gewinn mindern.",
+  "Mindestens 10 Vorrat. Dämpft Schäden, verhindert nicht jede Folgekrise.",
+  "Offene Meldung nötig. Die Recherche kann sie bestätigen oder widerlegen.",
+  "Immer möglich. Zeigt aktuellen Bedarf, keine Wahlgarantie.",
+  "Person wählen. Falscher Verdacht kostet Loyalität, ein Fund kann einen Skandal auslösen.",
+  "Bei Protest bis zu 23 Punkte Entlastung. Offene Forderungen bleiben.",
+  "Nur bei Schulden und Liquidität. Weniger Zinsen, aber weniger Reserve.",
+  "Immer möglich. Vorrat ist bei 100 gedeckelt, Engpässe zehren ihn auf.",
+  "Bei Gehaltsgefälle. Mehr Fairness, keine Bleibegarantie.",
+];
 const actions = Object.keys(actionCosts) as (keyof typeof actionCosts)[];
 function Finances({
   c,
@@ -199,7 +269,7 @@ function Finances({
             <Wallet />
             Finanzen
           </h2>
-          <small>Bis {date(t.date)} · bei Zustimmung</small>
+          <small>Bis {date(t.date)} · alle Anträge bei Zustimmung</small>
           <dl>
             {Object.entries({
               Einnahmen: income,
@@ -247,14 +317,12 @@ function Council({
   proposal: boolean;
   preview: City;
   p: Plan;
-  yes: Person[];
+  yes: number;
 }) {
   return (
     <>
       <section>
-        <h2>
-          Fraktionen · {proposal ? yes.length + " von 31 dafür" : "31 Sitze"}
-        </h2>
+        <h2>Fraktionen · {proposal ? yes + " von 31 dafür" : "31 Sitze"}</h2>
         <p>
           16 Stimmen nötig. Die lokale Wahlabsicht ist vom Verhältnis zum
           Bürgermeister und der Zustimmung zur Vorlage getrennt.
@@ -284,7 +352,7 @@ function Council({
               </div>
             </summary>
             <p>
-              Symbolprojekt {projects[platforms[i][0]].name} · Rote Linie{" "}
+              Symbolprojekt {projects[favorite(c, i)].name} · Rote Linie{" "}
               {projects[platforms[i][1]].name} · ★ Vorsitz
             </p>
             {seats(c, i).map((m) => (
@@ -403,23 +471,33 @@ function Personnel({
         <section>
           <h2>Stellenmarkt</h2>
           <p>
-            Neue Bewerbungen pro Runde. Einstellung {money(rules.hiring)}, Tarif
-            ab {money(rules.wage)} jährlich. Wirkung nach 90 Tagen.
+            Einstellungen brauchen einen Ratsbeschluss. Neue Bewerbungen pro
+            Runde. Einstellung {money(rules.hiring)}, Tarif ab{" "}
+            {money(rules.wage)} jährlich. Wirkung nach 90 Tagen.
           </p>
           {c.market.map((m, i) => (
-            <button
-              className="project"
-              key={i}
-              aria-pressed={p.hire === i}
-              onClick={() =>
-                edit({
-                  hire: p.hire === i ? undefined : i,
-                  office: p.office ?? 0,
-                })
-              }
-            >
-              {m.name} · {m.qualification} · {m.look}
-            </button>
+            <div key={i}>
+              <details>
+                <summary>Prognose · {m.name}</summary>
+                <Outlook
+                  c={c}
+                  p={{ hire: i, office: p.office ?? 0, bonus: p.bonus }}
+                />
+              </details>
+              <button
+                className="project"
+                key={i}
+                aria-pressed={p.hire === i}
+                onClick={() =>
+                  edit({
+                    hire: p.hire === i ? undefined : i,
+                    office: p.office ?? 0,
+                  })
+                }
+              >
+                {m.name} · {m.qualification} · {m.look}
+              </button>
+            </div>
           ))}
           <Picker
             label="Einsatz"
@@ -449,8 +527,10 @@ function Dashboard({
   city: City;
   commit: (city: City) => void;
 }) {
-  const [p, set] = useState<Plan>({});
+  const p = c.desk.draft;
+  const set = (draft: Plan) => commit({ ...c, desk: { ...c.desk, draft } });
   const [tab, go] = useState(0);
+  if (c.desk.session) return <Session c={c} commit={commit} />;
   const edit = (patch: Plan) => set({ ...p, ...patch });
   const t = clock(c),
     n = c.population,
@@ -458,10 +538,23 @@ function Dashboard({
     reason = forbidden(c, p);
   const preview = structuredClone(c);
   negotiate(preview, p);
-  const proposal = slate(p).length > 0 || p.fee !== undefined;
-  const yes = votes(preview, p);
-  const { income, expense, upfront, grant } = forecast(c, p);
-  const hire = p.hire !== undefined;
+  const proposal = !!title(c, p);
+  const yes = estimate(preview, p).expected;
+  const { upfront, grant } = forecast(c, p);
+  const queued = c.desk.agenda;
+  const fiscal = {
+    ...p,
+    fee: p.fee ?? queued.find((q) => q.fee !== undefined)?.fee,
+    ...queued.find((q) => q.hire !== undefined),
+  };
+  const projection = forecast(c, fiscal);
+  const income =
+    projection.income +
+    queued.reduce((sum, q) => sum + forecast(c, q).grant, 0);
+  const expense =
+    projection.expense +
+    queued.reduce((sum, q) => sum + forecast(c, q).upfront, 0);
+
   const coalition = p.coalition ?? c.coalition;
   const people = [c.mayor, ...c.council, ...c.staff];
   const rhythm = { week: "Woche", month: "Monat", quarter: "Quartal" }[t.mode];
@@ -473,21 +566,28 @@ function Dashboard({
         ? coalition.filter((x) => x !== i)
         : [...coalition, i],
     });
-  const blocked = reason;
+  const blocked = reason || (proposal ? conflict(c, p) : "");
+  const scene = landscape(c);
   return (
     <>
-      <section className="hero">
-        <Town />
+      <section className="hero compact" style={{ background: scene.sky }}>
+        <Town c={c} />
         <div>
           <small>
             <CalendarDays />
-            {date(c.date)} · {rhythm}
+            {date(c.date)} · {scene.season} · {rhythm}
           </small>
           <h1>Rathaus Bärburg</h1>
+          <strong>{c.mayor.name}</strong>
           <b>
             <Users />
             {num(n)} Einwohner · {fmt(satisfaction(c))}/100 zufrieden
           </b>
+          {c.threats.some((v) => v > 0) && (
+            <strong className="negative">
+              Akut · {crisisNames.filter((_, i) => c.threats[i] > 0).join(", ")}
+            </strong>
+          )}
         </div>
       </section>
       {c.interim && (
@@ -510,6 +610,7 @@ function Dashboard({
           . Notdienst unter „Krisen“.
         </aside>
       )}
+      <Chamber c={c} commit={commit} />
       <div className="columns">
         <Finances c={c} t={t} income={income} expense={expense} />
         <div className="workspace">
@@ -527,10 +628,18 @@ function Dashboard({
               </button>
             ))}
           </div>
+          <Agenda c={c} commit={commit} />
           {tab === 0 && (
             <>
               <section>
                 <h2>Rundenbericht</h2>
+                {c.stories[0] && (
+                  <button className="headline" onClick={() => go(5)}>
+                    <Newspaper />
+                    {c.stories[0].headline} ·{" "}
+                    {c.stories[0].checked ? "Geprüft" : "Ungeprüft"}
+                  </button>
+                )}
                 {c.log.map((s, i) => (
                   <p key={i}>{s}</p>
                 ))}
@@ -590,6 +699,7 @@ function Dashboard({
               </section>
             </>
           )}
+          {tab === 0 && c.desk.history.length > 0 && <Minutes c={c} />}
           {tab === 1 && (
             <>
               <section>
@@ -597,6 +707,15 @@ function Dashboard({
                   <Vote />
                   Ratsvorlage
                 </h2>
+                <details>
+                  <summary>Gebühren vorab vergleichen</summary>
+                  {[0, 1500, 3000, 4500, 6000].map((fee) => (
+                    <details key={fee}>
+                      <summary>{money(fee)} pro Kopf</summary>
+                      <Outlook c={preview} p={{ fee }} />
+                    </details>
+                  ))}
+                </details>
                 <Picker
                   label="Jahresgebühr pro Kopf"
                   options={["0 €", "15 €", "30 €", "45 €", "60 €"]}
@@ -618,6 +737,12 @@ function Dashboard({
                 {projects.map((x, i) => (
                   <div key={i}>
                     {i % 2 === 0 && <small>Fläche {i / 2 + 1}</small>}
+                    {open(i) && (
+                      <details>
+                        <summary>Prognose · {x.name}</summary>
+                        <Outlook c={preview} p={{ project: i }} />
+                      </details>
+                    )}
                     <button
                       className="project"
                       disabled={!open(i)}
@@ -645,7 +770,7 @@ function Dashboard({
                     </p>
                   </div>
                 ))}
-                {p.project !== undefined && (
+                {p.project !== undefined && p.project < 6 && (
                   <>
                     <label>
                       <input
@@ -676,14 +801,14 @@ function Dashboard({
                 <Picker
                   label="Verhandlung · Symbolprojekt binnen 12 Monaten zusagen"
                   options={parties.map(
-                    (name, i) => name + " · " + projects[platforms[i][0]].name,
+                    (name, i) => name + " · " + projects[favorite(c, i)].name,
                   )}
                   value={p.ally}
                   onChange={(ally) =>
                     edit({
                       ally,
                       promise:
-                        ally === undefined ? undefined : platforms[ally][0],
+                        ally === undefined ? undefined : favorite(c, ally),
                     })
                   }
                 />
@@ -737,6 +862,14 @@ function Dashboard({
                   edit({ party: i === undefined ? undefined : i - 1 })
                 }
               />
+              <details>
+                <summary>Prognose für Neuwahlanträge</summary>
+                {(["Rücktritt", "Abwahl", "Ratsauflösung"] as const).map(
+                  (motion) => (
+                    <Outlook key={motion} c={preview} p={{ motion }} />
+                  ),
+                )}
+              </details>
               <Picker
                 label="Vorzeitige Neuwahl beantragen"
                 options={["Rücktritt", "Abwahl", "Ratsauflösung"]}
@@ -760,8 +893,9 @@ function Dashboard({
                 Sitze
               </h2>
               <p>
-                Mindestens 16 Sitze. CDU mit Linken oder AfD erst ab 2032 bei
-                mindestens 60 Vertrauen beider Partner.
+                Mindestens zwei Partner und 16 Sitze. Nach der ersten Runde
+                brauchen ursprünglich ausgeschlossene Partner jeweils 55
+                Vertrauen.
               </p>
               {parties.map((s, i) => (
                 <label key={s}>
@@ -777,19 +911,66 @@ function Dashboard({
           )}
           {tab === 4 && <Emergencies c={c} />}
           {tab === 5 && <Newspapers c={c} />}
+          {proposal && (
+            <section>
+              <h2>Entwurf · vor Einreichung</h2>
+              <Outlook c={preview} p={p} />
+            </section>
+          )}
           <section>
             <h2>Verwaltungsgeschäft</h2>
-            <Picker
-              label="Eine Maßnahme ohne Ratsbeschluss"
-              options={actions.map(
-                (a) => a + " · " + money(actionCosts[a] * n),
-              )}
-              value={p.action ? actions.indexOf(p.action) : undefined}
-              onChange={(i) =>
-                edit({ action: i === undefined ? undefined : actions[i] })
-              }
-            />
-            {p.action && <p>{descriptions[p.action]}</p>}
+            <p>
+              Eine Maßnahme je Runde, ohne Abstimmung. Kosten je Durchführung,
+              sofern nicht anders angegeben.
+            </p>
+            <div className="cards">
+              {actions.map((a, i) => {
+                const Icon = [
+                  Wrench,
+                  Siren,
+                  Newspaper,
+                  ChartColumn,
+                  Search,
+                  MessagesSquare,
+                  Coins,
+                  Package,
+                  Scale,
+                ][i];
+                const restriction =
+                  a === "Ermittlung" ? "" : forbidden(c, { action: a });
+                const cost =
+                  a === "Tilgung"
+                    ? Math.min(n * 1000, c.cash, c.debt)
+                    : a === "Tarifausgleich"
+                      ? c.staff.filter((m) => m.wage === rules.wage).length *
+                        900000
+                      : actionCosts[a] * n;
+                return (
+                  <button
+                    key={a}
+                    disabled={!!restriction}
+                    aria-pressed={p.action === a}
+                    onClick={() =>
+                      edit({
+                        action: p.action === a ? undefined : a,
+                        target: undefined,
+                      })
+                    }
+                  >
+                    <b>
+                      <Icon />
+                      {a}
+                    </b>
+                    <strong>
+                      {money(cost)}
+                      {a === "Tarifausgleich" ? "/Jahr" : ""}
+                    </strong>
+                    <span>{descriptions[a]}</span>
+                    <span>{restriction || conditions[i]}</span>
+                  </button>
+                );
+              })}
+            </div>
             {p.action === "Ermittlung" && (
               <Picker
                 label="Ermitteln gegen"
@@ -812,31 +993,38 @@ function Dashboard({
             zufrieden
           </small>
           {blocked ||
-            [
-              proposal ? yes.length + "/31 Ja" : "Keine Abstimmung",
-              ...slate(p).map((i) => projects[i].name),
-              hire ? "Einstellung" : "",
-              p.action,
-              p.motion,
-              p.coalition ? "Koalition" : "",
-              p.party !== undefined ? "Mitgliedschaft" : "",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            (proposal
+              ? "Entwurf · ca. " + yes + "/31 Ja"
+              : c.desk.agenda.length + " Vorlagen · " + rhythm)}{" "}
+          {p.action && " · " + p.action}
         </div>
-        <button onClick={() => set({})}>Zurücksetzen</button>
-        <button
-          disabled={!!blocked}
-          className="primary"
-          onClick={() => {
-            commit(simulate(c, p).next);
-            set({});
-            go(0);
-            window.scrollTo(0, 0);
-          }}
-        >
-          {rhythm} abschließen <ArrowRight />
+        <button onClick={() => set(proposal ? separate(p).admin : {})}>
+          {proposal ? "Verwerfen" : "Zurücksetzen"}
         </button>
+        {proposal ? (
+          <button
+            disabled={!!blocked}
+            className="primary"
+            onClick={() => {
+              commit(enqueue(c, p));
+              document.querySelector(".workspace")?.scrollIntoView();
+            }}
+          >
+            Auf die Tagesordnung
+          </button>
+        ) : (
+          <button
+            disabled={!!blocked}
+            className="primary"
+            onClick={() => {
+              commit(begin(c));
+              go(0);
+              window.scrollTo(0, 0);
+            }}
+          >
+            Ratssitzung starten <ArrowRight />
+          </button>
+        )}
       </footer>
     </>
   );
@@ -846,8 +1034,13 @@ function App() {
   const { city, message } = state;
   const [size, select] = useState(city?.size ?? 5000);
   const [setup, show] = useState(!city);
-  const [alliance, setAlliance] = useState<number[]>([0, 1, 7]);
-  const initial = start(size);
+  const [choice, setAlliance] = useState<number[]>();
+  const [name, rename] = useState("");
+  const [seed, reseed] = useState(
+    () => crypto.getRandomValues(new Uint32Array(1))[0],
+  );
+  const initial = start(size, "2027-01-01", name, seed);
+  const alliance = choice ?? initial.coalition;
   initial.coalition = alliance;
   function save(next: City) {
     let message = "Lokal gespeichert";
@@ -864,9 +1057,16 @@ function App() {
       <header>
         <nav>
           <Landmark />
-          Bärburg <small>0.2</small>
+          Bärburg <small>0.3</small>
           {city && !setup && (
-            <button className="plain" onClick={() => show(true)}>
+            <button
+              className="plain"
+              onClick={() => {
+                setAlliance(undefined);
+                reseed(crypto.getRandomValues(new Uint32Array(1))[0]);
+                show(true);
+              }}
+            >
               <RotateCcw />
               Neustart
             </button>
@@ -877,7 +1077,7 @@ function App() {
         {setup || !city ? (
           <article>
             <section className="hero">
-              <Town />
+              <Town c={initial} />
               <div>
                 <small>Kommunalsimulation</small>
                 <h1>Willkommen in Bärburg</h1>
@@ -888,6 +1088,16 @@ function App() {
               </div>
             </section>
             <section>
+              <label>
+                Dein Name im Rathaus
+                <input
+                  className="name"
+                  value={name}
+                  onChange={(e) => rename(e.target.value)}
+                  maxLength={60}
+                  placeholder={initial.mayor.name}
+                />
+              </label>
               <h2>Wie groß ist Ihre Gemeinde?</h2>
               <div className="sizes">
                 {sizes.map((n) => (
@@ -914,8 +1124,8 @@ function App() {
                   von 31 Sitzen
                 </summary>
                 <p>
-                  Mindestens 16 Sitze. Zum Start sind CDU mit Linken und CDU mit
-                  AfD ausgeschlossen.
+                  Mindestens zwei Parteien und 16 Sitze. CDU nicht mit Linken.
+                  AfD nur mit BSW oder Bürgergemeinschaft.
                 </p>
                 {parties.map((name, i) => (
                   <label key={name}>
