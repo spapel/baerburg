@@ -2,7 +2,7 @@
 
 Status: Entwurf 0.1 zur Freigabe
 
-Eine browserbasierte, realitätsnahe kommunalpolitische Managementsimulation einer fiktiven deutschen Großstadt. Der Spieler führt die Stadt politisch statt Gebäude zu platzieren.
+Eine browserbasierte, realitätsnahe kommunalpolitische Managementsimulation einer fiktiven deutschen Gemeinde. Der Spieler führt die Stadt politisch statt Gebäude zu platzieren.
 
 ## Leitprinzipien
 - Bärburg ist nicht gewinnbar. Es ist nur regierbar.
