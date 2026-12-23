@@ -14,4 +14,4 @@ Status: Entwurf 0.1
 Lagebericht → Haushalts- oder Sachentscheidung → Verhandlung im Rat → Abstimmung → Umsetzung → simulierte Folgen → neue Lage.
 
 ## Offen
-Bundesland und Kommunalrecht, Startgröße, Spielerrolle, Zeittakt, Wahlperiode, Haushaltsmodell, Verlustbedingungen und konkrete Parteipräferenzen. Realitätsannahmen später anhand offizieller Quellen prüfen. Keine garantierte Zustimmung aller Fraktionen; Konflikte aus Interessen und Knappheit ableiten.
+Bundesland und Kommunalrecht, Amtsdauer, Haushaltsdetails und konkrete Parteipräferenzen. Realitätsannahmen später anhand offizieller Quellen prüfen. Keine garantierte Zustimmung aller Fraktionen; Konflikte aus Interessen und Knappheit ableiten.
