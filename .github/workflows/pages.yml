@@ -29,15 +29,33 @@ jobs:
         with:
           path: dist
 
-  deploy:
+  publish:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/site
+      - name: Publish static files and request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git rm -r --ignore-unmatch assets index.html
+          tar -xf "$RUNNER_TEMP/site/artifact.tar"
+          touch .nojekyll
+          git add .nojekyll assets index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          # Pushes with GITHUB_TOKEN do not trigger Pages automatically.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
